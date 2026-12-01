@@ -1,0 +1,24 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install usd-core
+      - name: Testes (sem ROS e sem Isaac Sim)
+        run: |
+          python test_all.py
+          python test_camera_geometry.py
+          python test_dynamic_avoidance.py
+          python test_ros_nodes_stub.py
+          python test_dodge.py
+          python test_dodge_stub.py
+          python test_isaac_dodge.py
+          python test_swarm.py
