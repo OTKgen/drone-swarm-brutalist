@@ -1,0 +1,99 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 1
+      Plane Cell Count: 24
+      Offset:
+        X: 10
+        Y: 10
+        Z: 0
+      Color: 160; 160; 164
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Cenario
+      Enabled: true
+      Topic:
+        Value: /drone/scene
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Drone
+      Enabled: true
+      Topic:
+        Value: /drone/model
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Obstaculos moveis
+      Enabled: true
+      Topic:
+        Value: /drone/dynamic_obstacle_markers
+    - Class: rviz_default_plugins/Path
+      Name: Rota planejada
+      Enabled: true
+      Color: 255; 230; 25
+      Line Style: Billboards
+      Line Width: 0.06
+      Topic:
+        Value: /drone/planned_path
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/Path
+      Name: Voo real
+      Enabled: true
+      Color: 25; 230; 255
+      Line Style: Billboards
+      Line Width: 0.04
+      Topic:
+        Value: /drone/trail
+    - Class: rviz_default_plugins/PointStamped
+      Name: Alvo atual
+      Enabled: true
+      Color: 255; 0; 255
+      Radius: 0.2
+      Topic:
+        Value: /drone/target
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Ancora do desvio
+      Enabled: true
+      Topic:
+        Value: /drone/dodge_viz
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: true
+      Marker Scale: 2
+    - Class: rviz_default_plugins/Image
+      Name: Camera do drone
+      Enabled: true
+      Topic:
+        Value: /drone/camera/image_raw
+        Reliability Policy: Best Effort
+  Global Options:
+    Background Color: 48; 48; 48
+    Fixed Frame: map
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/SetGoal
+      Topic:
+        Value: /goal_pose
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Name: Current View
+      Distance: 38
+      Focal Point:
+        X: 10
+        Y: 10
+        Z: 2
+      Pitch: 0.6
+      Yaw: 3.9
+    Saved: ~
