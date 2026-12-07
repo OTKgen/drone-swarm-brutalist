@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+# ROS 2 / colcon
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+# Dados gerados / pesados
+saida/
+logs/
+*.bag
+*.db3
+*.mcap
+# Editores / sistema
+.vscode/
+.idea/
+.DS_Store
