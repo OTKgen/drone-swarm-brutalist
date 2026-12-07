@@ -1,0 +1,30 @@
+name: ros2-humble
+# Valida no ROS 2 REAL (container oficial), sem precisar de VM: compila o pacote e roda o swarm_node.
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  humble:
+    runs-on: ubuntu-22.04
+    container: ros:humble-ros-base
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencias
+        shell: bash
+        run: |
+          apt-get update
+          apt-get install -y python3-colcon-common-extensions python3-rosdep
+          rosdep update --rosdistro humble || true
+          rosdep install --from-paths ros2_ws/src --ignore-src -y --rosdistro humble || true
+      - name: Compilar
+        shell: bash
+        run: |
+          source /opt/ros/humble/setup.bash
+          cd ros2_ws && colcon build --symlink-install
+      - name: Teste de fumaca do enxame (4 drones, mapa padrao)
+        shell: bash
+        run: |
+          source /opt/ros/humble/setup.bash
+          source ros2_ws/install/setup.bash
+          ros2 run drone_nav scene_markers_node &
+          ros2 run drone_nav swarm_node --ros-args -p n:=4 -p throw:=false &
+          sleep 3
+          python3 tools/smoke_swarm_ros2.py 4
