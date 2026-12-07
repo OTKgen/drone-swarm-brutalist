@@ -110,6 +110,24 @@ python3 test_swarm.py
 ```
 `DRONE_MAP=brutalista` vale para qualquer script (planejador, Isaac, ROS). Não testado no Isaac Sim real nem no ROS.
 
+## 6) Enxame no Isaac Sim (novo; NÃO rodado no Isaac real)
+
+`isaac_swarm.py` leva o `SwarmMission` (A* por drone + desvio de bolas + separação ORCA) para o Isaac, com um `DroneVisual` e uma trilha por drone.
+O voo é calculado em Python puro (igual a `swarm.py`); o Isaac só desenha.
+```
+./python.sh isaac_swarm.py --n 4                                   # 4 drones, com bolas, headless
+./python.sh isaac_swarm.py --n 4 --map brutalista --gui            # mapa de espinhos, com janela
+./python.sh isaac_swarm.py --n 4 --no-balls --grid 17,3,4          # grade ate (17, 3, 4), sem bolas
+./python.sh isaac_swarm.py --n 4 --fail 1@5 --fail 2@9:queda       # drone 1 paira aos 5 s; drone 2 cai aos 9 s
+./python.sh isaac_swarm.py --n 4 --realtime --hold 60              # para assistir por stream
+```
+Saídas em `--out` (padrão `./saida`): `swarm_scene.usda`, `swarm_trajectory.csv` (uma coluna x/y/z/estado/chegou/falhou por drone), `swarm_summary.json`.
+Código de saída: 0 = todos os drones sem falha chegaram; 1 = não chegaram; 2/3 = erro de argumento ou de cena.
+
+**Testado:** `python3 test_isaac_swarm.py` roda o script de verdade com um Isaac de mentira (`isaacsim`/`omni.usd` falsos, stage USD em memória): 5 cenários
+(sem bolas, com bolas, mapa brutalista, grade, falha) e 3 erros de argumento. **Não testado:** renderização, GPU e a API real do Isaac Sim 6.2
+(a escolha da câmera tenta duas APIs e só avisa se nenhuma existir). Se algo quebrar na VM, mande a saída do terminal.
+
 ## Limitações conhecidas
 
 - A física do drone é um modelo simples em Python (massa pontual com limites). O Isaac Sim só

@@ -1,0 +1,71 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 1
+      Plane Cell Count: 24
+      Offset:
+        X: 10
+        Y: 10
+        Z: 0
+      Color: 160; 160; 164
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Cenario
+      Enabled: true
+      Topic:
+        Value: /drone/scene
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Drones
+      Enabled: true
+      Topic:
+        Value: /swarm/models
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Rotas e objetivos
+      Enabled: true
+      Topic:
+        Value: /swarm/paths
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Bolas
+      Enabled: true
+      Topic:
+        Value: /swarm/balls
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Nomes
+      Enabled: true
+      Topic:
+        Value: /swarm/labels
+  Global Options:
+    Background Color: 48; 48; 48
+    Fixed Frame: map
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/SetGoal
+      Topic:
+        Value: /goal_pose
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Name: Current View
+      Distance: 38
+      Focal Point:
+        X: 10
+        Y: 10
+        Z: 2
+      Pitch: 0.6
+      Yaw: 3.9
+    Saved: ~

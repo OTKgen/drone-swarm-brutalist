@@ -6,6 +6,8 @@ scene_markers_node - Desenha o cenario no RViz (obstaculos, chao, inicio/fim) e 
 
 Os obstaculos vem de scene_config.py (os mesmos que o planejador usa).
 """
+import os
+
 import rclpy
 from geometry_msgs.msg import Point
 from rclpy.node import Node
@@ -46,19 +48,30 @@ class SceneMarkersNode(Node):
         self.create_timer(1.0, self._publish)
         self._publish()
 
+    @staticmethod
+    def _box_color(i, obs):
+        """Mapa brutalista: concreto, mais escuro embaixo e mais claro no alto, com variacao por bloco.
+        Outros mapas: laranja de sempre."""
+        if os.environ.get("DRONE_MAP", "") != "brutalista":
+            return (0.80, 0.35, 0.25, 0.9)
+        top = obs.hi[2] / max(cfg.BOUNDS_MAX[2], 1.0)
+        g = 0.42 + 0.30 * top + 0.05 * (((i * 37) % 7) / 6.0 - 0.5)
+        return (g, g * 0.98, g * 0.94, 1.0)
+
     def _build_scene(self):
         arr = MarkerArray()
         lo, hi = cfg.BOUNDS_MIN, cfg.BOUNDS_MAX
         arr.markers.append(_marker(
             self.frame, "ground", 0, Marker.CUBE,
             ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2] - 0.05),
-            (hi[0] - lo[0] + 4, hi[1] - lo[1] + 4, 0.1), (0.55, 0.58, 0.55, 1.0)))
+            (hi[0] - lo[0] + 4, hi[1] - lo[1] + 4, 0.1),
+            (0.30, 0.31, 0.30, 1.0) if os.environ.get("DRONE_MAP", "") == "brutalista" else (0.55, 0.58, 0.55, 1.0)))
         for i, (_, obs) in enumerate(cfg.OBSTACLES):
             if isinstance(obs, Box):
                 center = tuple((obs.lo[k] + obs.hi[k]) / 2 for k in range(3))
                 dims = tuple(obs.hi[k] - obs.lo[k] for k in range(3))
                 arr.markers.append(_marker(self.frame, "obstacles", i, Marker.CUBE,
-                                           center, dims, (0.80, 0.35, 0.25, 0.9)))
+                                           center, dims, self._box_color(i, obs)))
             elif isinstance(obs, Sphere):
                 d = 2 * obs.radius
                 arr.markers.append(_marker(self.frame, "obstacles", i, Marker.SPHERE,

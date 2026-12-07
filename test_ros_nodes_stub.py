@@ -56,6 +56,7 @@ def make_msgs():
     m["std_msgs.msg"] = types.ModuleType("std_msgs.msg")
     m["std_msgs.msg"].String = lambda data="": Bag(data=data)
     m["std_msgs.msg"].Bool = lambda data=False: Bag(data=data)
+    m["std_msgs.msg"].Int32 = lambda data=0: Bag(data=data)
     m["sensor_msgs.msg"] = types.ModuleType("sensor_msgs.msg")
     m["sensor_msgs.msg"].Image = lambda: Bag(header=header(), height=0, width=0,
         encoding="", is_bigendian=0, step=0, data=b"")
@@ -66,6 +67,7 @@ def make_msgs():
 
     class Marker:
         ADD, DELETE, CUBE, SPHERE, CYLINDER, LINE_LIST = 0, 2, 1, 2, 3, 5
+        LINE_STRIP, TEXT_VIEW_FACING = 4, 9
 
         def __init__(self):
             self.header = header()
@@ -75,6 +77,8 @@ def make_msgs():
             self.color = Bag(r=0.0, g=0.0, b=0.0, a=0.0)
             self.frame_locked = False
             self.points = []
+            self.lifetime = Bag(sec=0, nanosec=0)
+            self.text = ""
 
     v.Marker = Marker
     v.MarkerArray = lambda: Bag(markers=[])
@@ -237,7 +241,7 @@ def last(topic):
 
 def test_core_copies():
     print("\n[copias do core no pacote ROS]")
-    for f in ("planner3d.py", "drone_dynamics.py", "scene_config.py", "dynamic_avoidance.py", "dodge.py", "threats.py"):
+    for f in ("planner3d.py", "drone_dynamics.py", "scene_config.py", "dynamic_avoidance.py", "dodge.py", "threats.py", "scene_brutalist.py", "swarm.py"):
         a = open(os.path.join(HERE, f), "rb").read()
         b = open(os.path.join(PKG_DIR, "drone_nav", f), "rb").read()
         check(f"{f} igual ao original", hashlib.sha256(a).digest() == hashlib.sha256(b).digest(),

@@ -130,14 +130,13 @@ Arquivos novos: `scene_brutalist.py` (mapa), `swarm.py` (enxame), `test_swarm.py
   de teto (ponta a 3,5/2,5/1,5 m do chão) e 4 colunas chão-teto (z 0–8). 4 espinhos fixos na diagonal START→GOAL; resto gerado com semente fixa
   (vão mínimo 2,3 m entre espinhos; o drone precisa de ~2,0). Rota START→GOAL: 25,9 m (reta = 24,1), verificada.
 - Enxame (`swarm.py`): N drones (até 6, padrão 3), cada um com A* próprio (formação em volta de START/GOAL, pontos ajustados para a célula livre mais
-  próxima), um `DodgeController` por drone. Evitam-se por prioridade de índice (drone i cede aos drones j < i; drone parado no objetivo vira obstáculo para todos),
-  tratando os outros drones como "ameaças" do mesmo rastreador das bolas. Bolas em linha reta (gravidade 0), porque o controlador tem uma gravidade só.
+  próxima), um `DodgeController` por drone (só para bolas). Entre drones: **ORCA 3D** (`orca.py`, reciproco 50/50, drone parado no objetivo não reage), mais uma
+  checagem de folga estática depois do ORCA (`_static_fix`). Bolas em linha reta (gravidade 0), porque o controlador tem uma gravidade só.
   Uma bola por vez, só quando TODOS estão em CRUISE + 1 s de descanso; alvo sorteado entre os drones.
 - Resultados (sem ROS): 3 drones, 4 missões com bolas em cada mapa: todos chegaram, 0 colisões entre drones, 0 bolas acertaram
   (menor distância entre drones 0,84–0,95 m; contato = < 0,70 m). Rodar: `python3 test_swarm.py` (~1 min).
-- Limites conhecidos: com 4 drones no mapa brutalista (seed 1, sem bolas) um drone oscilou DODGE↔RETURN 47 vezes e demorou 28,8 s (chegou); a prioridade por índice
-  pode deixar o último drone "preso" cedendo; o planejamento de 3 rotas leva ~2–6 s em Python (usar o A* mais rápido que o usuário já corrigiu no `planner3d.py` dele);
-  não há comunicação, formação nem comportamento de enxame de verdade (só evitar colisão e chegar); o enxame não foi para o ROS (precisaria de namespace por drone: `/drone{i}/odom`, `cmd_vel`, um `planner_node` por drone) nem para `isaac_drone.py`.
+- Limites conhecidos: o planejamento de 3 rotas leva ~2–6 s em Python (usar o A* mais rápido que o usuário já corrigiu no `planner3d.py` dele); formação é líder + trilha
+  (heurística); o enxame foi para o ROS (`swarm_node`) mas nunca rodou no ROS 2 real; não foi para `isaac_drone.py`.
 - Próximos passos: (1) rodar `python3 test_swarm.py` e `export_anim.py --map brutalista --swarm 3` na VM; (2) integrar o enxame no ROS (namespaces) e no `isaac_drone.py`
   (vários `DroneVisual` já funcionam no `export_anim.py`); (3) melhorar a coordenação (resolver o vai-e-vem do 4º drone, formação em movimento);
   (4) opcional: mais obstáculos/alturas no mapa para a rota ficar mais difícil.
@@ -147,3 +146,62 @@ Arquivos novos: `scene_brutalist.py` (mapa), `swarm.py` (enxame), `test_swarm.py
 Humble/RViz2: floats em `scene_markers_node`; A* com checagem do ponto médio (+ início projetado em célula livre); clamp do drone nos limites;
 âncora válida e `DodgeController.reset()`; objetivo colado na parede recusado; novo objetivo reinicia o desvio. Testes em `test_dodge.py`/`test_dodge_stub.py`.
 Se houver divergência com o código que o usuário tem na VM, o da VM (validado no ROS 2 real) vale mais. Repositório: github.com/OTKgen/drone-swarm-brutalist.
+
+---
+## 12. Enxame ao vivo no RViz + fila com distância fixa (2026-12-02)
+
+**Pedido do usuário:** ver o enxame no RViz com modelo de drone, mandar os drones a um ponto clicando,
+e fazer todos irem juntos na mesma direção/posição, a distâncias fixas, sem se bater.
+(Antes só um drone andava e os outros ficavam parados: era o modo `hold` com seleção de 1 drone.)
+
+**Feito (tudo testado só em Python puro e mini-ROS; ROS 2/RViz reais NÃO rodados por quem escreveu):**
+- `swarm.py`: `SwarmMission(live, hold)`, `set_goals`/`set_goal` (objetivo por drone; planeja contornando o ponto
+  final dos outros), `set_formation(goal)` (fila), `TrailFollower`, `_gathered` (fase "reunindo"),
+  `_same_formation`. Constantes: `FORM_SPACING=1.6`, `MATE_NEAR=1.2`, `LAG_FREE/LAG_SLOPE`.
+- Fila: o líder (D0) segue A* até o ponto; os outros seguem a TRILHA dele (migalhas de pão a cada 0,1 m),
+  cada um `1,6 m * posição` atrás, com velocidade do líder somada (feedforward). O líder desacelera se
+  um seguidor atrasar mais de 1 m. Seguidores ignoram colegas de fila como ameaça, exceto a < 1,2 m.
+  Se os drones estiverem espalhados, o D0 para, os outros vão para perto dele (A*), e então a fila parte.
+- `ros2_ws/src/drone_nav/drone_nav/swarm_node.py` (novo): TF `map->drone<i>`, `/swarm/models` (latched),
+  `/swarm/balls`, `/swarm/paths`, `/swarm/labels`, `/swarm/status` (JSON). Entradas: `/goal_pose`,
+  `/swarm/select` (Int32, -1 = fila; padrão), `/drone<i>/goal_pose`, `/swarm/throw_enable`.
+- `launch/swarm_demo.launch.py` (args `n seed throw hold map rviz`; mapa brutalista por padrão; bolas
+  DESLIGADAS por padrão), `config/swarm.rviz`, console script `swarm_node`, `docs/swarm_ros2.md`.
+- Testes: `test_swarm_ros_stub.py` (mini-ROS), `test_swarm.py`; `test_ros_nodes_stub.py` ganhou Int32, LINE_STRIP,
+  TEXT_VIEW_FACING, lifetime. Todos passam (rodar também com `DRONE_MAP=brutalista`).
+
+**Medido (sim, sem ROS real):** 3 drones, fila, sem bolas: chegam juntos (~10–13 s), 0 desvios,
+distância entre vizinhos ~1,0–3,2 m (alvo 1,6), menor distância entre pares 0,73–0,93 m (raio do drone 0,35).
+
+**ATUALIZACAO (ORCA, medido em simulacao sem ROS real; `tools/bench_swarm.py`, `python3 test_orca.py`):**
+- Independentes 3–6 drones, os dois mapas, com e sem bolas: chegam, 0 toques, 0 bolas acertaram, ate 5 desvios/drone (antes 53–129), 10–18 s (antes 30–50 s).
+- Grade 3/4/6 drones: termina sempre, 0 toques, 26–43 s (padrao) e 18–29 s (brutalista); erro medio de distancia 0,4–0,9 m (padrao) e 0,7–1,5 m (brutalista).
+- Grade com bolas (4 drones): 15/15 terminaram, 0 bolas acertaram.
+- Robustez (`tools/bench_robust.py`): porta 3,0–1,8 m nos dois sentidos passa sem toque (impasse: o de maior indice recua); falha de drone (paira/cai), na porta e na grade:
+  os outros chegam; 1 toque a 0,63 m com queda no mapa padrao. Bolas: so os casos de menos de 1 s de aviso acertam muito (limite fisico).
+- Isaac Sim: `isaac_swarm.py` (+ `isaac_common.py`, `test_isaac_swarm.py`) leva o enxame ao Isaac; testado so com Isaac de mentira.
+- Tentativas que PIORARAM (nao refazer): lider com alpha 0 / seguidor com alpha 1 no ORCA (deadlock); tratar drone perto do destino como parado;
+  checar linha de visada a cada 0,1 s para escolher o lookahead da trilha.
+
+**PROBLEMAS ABERTOS (proximo trabalho, em ordem):**
+1. Grade: distancia entre vizinhos nao e fixa (erro 0,4–1,5 m) e leva 18–43 s; passagens estreitas fecham a grade em fila e o lider espera o mais atrasado.
+   Ideia: formacao rigida (offsets no referencial do lider) com ORCA, fechando so onde o `planner.clearance` exigir.
+2. Queda de um drone perto de outro ainda pode dar toque (0,63 m, 1 de 9 rodadas, padrao): o ORCA nao enxerga a queda vindo.
+3. Bolas: o DodgeController nao enxerga o enxame (so o ORCA ve a bola como vizinho fixo); duas bolas ao mesmo tempo funcionaram (0–1 acerto em ~60).
+4. Rodar `isaac_swarm.py` no Isaac Sim real (nunca rodado).
+5. Planejar rota trava a simulacao ~1–2 s (A* em Python puro). Ideia: A* com numpy/heapq otimizado ou thread.
+6. Nunca rodado: ROS 2 real com `swarm_node`, RViz, Gazebo, Isaac Sim (sem GPU), GitHub Actions real.
+
+**Como retomar:** `python3 test_swarm.py; python3 test_swarm_ros_stub.py` (e com `DRONE_MAP=brutalista`).
+Experimentos de medição: criar script que chama `SwarmMission(live=True, hold=True).set_formation(goal)`
+e mede `math.dist` entre `agents[i].drone.pos`. Depois de mexer em `swarm.py`, rodar `bash sync_core.sh`
+(copia para o pacote ROS).
+
+---
+## 13. Grade 2x2 (2026-12-02, depois da seção 12)
+`set_formation` agora faz **grade** (`cols=2`, `FORM_COLS`) em vez de fila: `TrailFollower` com linha/coluna, abertura `w`
+(`_update_openness`: fecha para fila em passagem estreita, reabre a 0,5/s), seguidor persegue a trilha (`progress`,
+`TRAIL_LOOK`) em vez de ir em linha reta, líder a `FORM_SPEED=1.8`, vigia `IDLE_DODGE_MAX` solta drone preso em DODGE sem
+ameaça, `MATE_NEAR=1.5` (removido depois, ver ATUALIZACAO acima). Medido (4 drones, sem bolas): mapa padrão 4/4 chegam, menor distância 0,72–0,95 m;
+brutalista chega mas a menor distância cai a 0,5–0,66 m (< 0,7 = toque). Formação + bolas ainda falha.
+Novos: `tools/render_assets.py` (imagens/GIF), `tools/smoke_swarm_ros2.py` + `.github/workflows/ros2.yml` (ROS 2 real no CI, ainda não executado).

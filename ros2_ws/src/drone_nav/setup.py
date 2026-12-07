@@ -28,6 +28,7 @@ setup(
             "drone_camera_node = drone_nav.drone_camera_node:main",
             "obstacle_launcher_node = drone_nav.obstacle_launcher_node:main",
             "thrower_node = drone_nav.thrower_node:main",
+            "swarm_node = drone_nav.swarm_node:main",
         ],
     },
 )
