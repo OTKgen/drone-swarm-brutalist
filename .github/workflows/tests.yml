@@ -21,4 +21,7 @@ jobs:
           python test_dodge.py
           python test_dodge_stub.py
           python test_isaac_dodge.py
+          python test_isaac_swarm.py
+          python test_orca.py
           python test_swarm.py
+          python test_swarm_ros_stub.py
