@@ -3,7 +3,7 @@
     ros2 launch drone_nav swarm_demo.launch.py
     ros2 launch drone_nav swarm_demo.launch.py n:=4                  # grade 2x2
     ros2 launch drone_nav swarm_demo.launch.py n:=4 cols:=1          # fila indiana
-    ros2 launch drone_nav swarm_demo.launch.py n:=4 throw:=true     # com bolas (formacao ainda falha com bolas)
+    ros2 launch drone_nav swarm_demo.launch.py n:=4 throw:=true     # com bolas
     ros2 launch drone_nav swarm_demo.launch.py map:=padrao      # mapa simples (sem espinhos)
     ros2 launch drone_nav swarm_demo.launch.py hold:=false      # voam logo para o objetivo padrao
     ros2 launch drone_nav swarm_demo.launch.py rviz:=false

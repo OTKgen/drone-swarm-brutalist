@@ -31,6 +31,16 @@
 | Animação | — | `export_anim.py` gera o voo em **USD/USDZ** sem GPU |
 | Reprodução ROS/Gazebo | — | `playback/`: publica TF/markers no RViz2 e gera mundo `.sdf` do Gazebo |
 
+## Roblox: ambiente de teste (Luau)
+
+<p align="center"><img src="assets/roblox_demo.gif" width="560" alt="Enxame rodando no Roblox Studio"></p>
+
+`roblox/` roda o mesmo enxame **dentro do Roblox Studio** (lógica portada para Luau, sem GPU e sem VM): mapa brutalista, 1–6 drones,
+bolas, ORCA, falha de drone, clique para mandar o drone a um ponto, telemetria no painel e em CSV. **Não é validação real** (a física
+continua de ponto-massa e é trocável); serve para testar sem as condições ideais. O núcleo Luau é conferido contra o Python
+(`roblox/tests/`, 1090 + 148 checagens no Luau de linha de comando); a parte visual foi aberta e roda no Studio (drone mestre pilotável, câmeras e manches ainda sem teste em tablet/celular).
+Passo a passo e lista do que foi/não foi testado: [`roblox/README.md`](roblox/README.md).
+
 ## Como rodar
 
 **Testes e animação (sem ROS, sem GPU):**

@@ -3,8 +3,8 @@
 Roda o enxame (A* por drone + desvio de bolas + desvio entre drones) como nó ROS 2 e desenha os
 drones como modelo 3D. Você manda cada drone para um ponto clicando no RViz.
 
-**Status:** lógica testada em Python puro e num mini-ROS falso (`test_swarm_ros_stub.py`).
-**Não testado em ROS 2 real / RViz** até alguém rodar na VM.
+**Status:** lógica testada em Python puro e num mini-ROS falso (`test_swarm_ros_stub.py`). O CI roda `swarm_node` em **ROS 2 Humble
+real** (`tools/smoke_swarm_ros2.py`, mapa padrão do launch, sem RViz) e passa. **Não testado:** RViz com o enxame, Gazebo, Isaac Sim.
 
 ## Rodar
 ```bash

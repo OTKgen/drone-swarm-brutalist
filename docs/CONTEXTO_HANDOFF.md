@@ -205,3 +205,15 @@ e mede `math.dist` entre `agents[i].drone.pos`. Depois de mexer em `swarm.py`, r
 ameaça, `MATE_NEAR=1.5` (removido depois, ver ATUALIZACAO acima). Medido (4 drones, sem bolas): mapa padrão 4/4 chegam, menor distância 0,72–0,95 m;
 brutalista chega mas a menor distância cai a 0,5–0,66 m (< 0,7 = toque). Formação + bolas ainda falha.
 Novos: `tools/render_assets.py` (imagens/GIF), `tools/smoke_swarm_ros2.py` + `.github/workflows/ros2.yml` (ROS 2 real no CI, ainda não executado).
+
+---
+## 14. Roblox como ambiente de teste (2026-12-08)
+Sem acesso à VM, o enxame foi **portado para Luau** (`roblox/`, ver `roblox/README.md`): núcleo puro (Dynamics, Planner A*, ORCA, Threats, Dodge,
+Swarm sem grade) + camada visual do Roblox (mapa, drones, câmera, HUD, clique para enviar, falha, CSV). A professora aprovou a ideia como meio de
+testar sem as condições ideais (não vale como validação real); com a base principal rodando e conferida, telemetria e física dos drones ficam mais
+fáceis de validar depois (Isaac Sim / ROS 2). A física é trocável (`Dynamics`).
+Testado (Luau CLI, sem Roblox): `roblox/tests/test_golden.lua` (1090 checagens contra saídas do Python), `test_swarm.lua` (148: ponta a ponta × Python,
+porta, falha, clique, bolas), `bench_swarm.lua` (48 execuções OK), `tools/run_view_stub.py` (camada visual contra Roblox falso, 28).
+**NÃO testado:** abrir `DroneSwarm.rbxlx`/`InstalarNoStudio.lua` no Studio, visual, câmera, mouse, desempenho no PC real. Formação em grade não portada.
+Não refazer: portar a grade antes de ela estar boa no Python (problema aberto 1 da seção 12).
+Rodar tudo: `luau roblox/tests/test_golden.lua; luau roblox/tests/test_swarm.lua; python3 roblox/tools/run_view_stub.py` (precisa do Luau CLI; CI: `.github/workflows/luau.yml`).

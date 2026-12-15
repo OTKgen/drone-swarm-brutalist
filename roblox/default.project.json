@@ -1,0 +1,22 @@
+{
+  "name": "DroneSwarm",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "SwarmCore": { "$path": "src/core" },
+      "SwarmView": { "$path": "src/view" }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Setup": { "$path": "src/roblox/Setup.server.lua" }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "Sim": { "$path": "src/roblox/Sim.client.lua" }
+      }
+    }
+  }
+}
