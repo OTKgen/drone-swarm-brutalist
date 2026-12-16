@@ -208,6 +208,7 @@ Novos: `tools/render_assets.py` (imagens/GIF), `tools/smoke_swarm_ros2.py` + `.g
 
 ---
 ## 14. Roblox como ambiente de teste (2026-12-08)
+> **Atualização 2026-12-16:** o código Roblox/Luau foi movido para o repositório `OTKgen/drone-swarm-roblox`; os caminhos `roblox/...` abaixo agora são raiz daquele repo.
 Sem acesso à VM, o enxame foi **portado para Luau** (`roblox/`, ver `roblox/README.md`): núcleo puro (Dynamics, Planner A*, ORCA, Threats, Dodge,
 Swarm sem grade) + camada visual do Roblox (mapa, drones, câmera, HUD, clique para enviar, falha, CSV). A professora aprovou a ideia como meio de
 testar sem as condições ideais (não vale como validação real); com a base principal rodando e conferida, telemetria e física dos drones ficam mais
