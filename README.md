@@ -31,6 +31,11 @@
 | Animação | — | `export_anim.py` gera o voo em **USD/USDZ** sem GPU |
 | Reprodução ROS/Gazebo | — | `playback/`: publica TF/markers no RViz2 e gera mundo `.sdf` do Gazebo |
 
+## Sensores e movimento
+
+Pasta [`sensores_movimento/`](sensores_movimento/): os drones recebem só o ponto de destino e mapeiam o caminho com sensores simulados. Em 105 missões
+com mapa e ponto sorteados, 420 de 420 drones chegaram, 0 bateram em obstáculo e 18 missões tiveram toque entre drones. Só simulação Python.
+
 ## Roblox (repositório separado)
 
 A versão do enxame em **Roblox Studio / Luau** (ambiente de teste sem GPU e sem VM) agora vive em outro repositório:
