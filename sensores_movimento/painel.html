@@ -1,0 +1,61 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enxame no Colab</title>
+<style>
+body{margin:0;padding:16px;background:#10141a;color:#e6e9ee;font:14px system-ui,sans-serif}
+h1{font-size:18px;margin:0 0 4px}h2{font-size:15px;margin:18px 0 6px}#st{color:#9aa4b2;font-size:12px}
+canvas{width:100%;max-width:1000px;height:560px;background:#171d26;border-radius:8px;cursor:grab;touch-action:none;display:block}
+table{border-collapse:collapse;width:100%;max-width:1000px}td,th{border-bottom:1px solid #2a3340;padding:4px 8px;text-align:right;white-space:nowrap}
+.rolar{overflow-x:auto;max-height:320px}#info{margin:8px 0}
+</style>
+<h1>Enxame de drones no Colab</h1><div id="st">conectando...</div>
+<div id="info">Esperando a primeira missão terminar (pode levar 1 a 2 minutos).</div>
+<canvas id="c"></canvas>
+<div style="color:#9aa4b2;font-size:12px">Repetição da última missão terminada, com o mapa e o ponto sorteados. Arraste para girar. Linha branca = altura do ponto.</div>
+<h2>Melhor de cada geração</h2>
+<div class="rolar"><table><thead><tr><th>Geração</th><th>Nota (menor é melhor)</th><th>Chegaram</th><th>Toques</th><th>Tempo médio</th><th>Vel.</th><th>Acel.</th><th>kp</th><th>tau</th></tr></thead><tbody id="g"></tbody></table></div>
+<h2>Caça a falhas</h2><div id="b"></div>
+<script>
+const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d');
+const COR=['#ff6b6b','#4dd4ac','#ffd166','#6ea8fe','#c792ea','#ff9f43'];
+let atual=null,novo=null,ini=0,giro=-0.6,incl=0.55,arr=null;
+cv.onpointerdown=e=>{arr=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+cv.onpointerup=()=>arr=null;
+cv.onpointermove=e=>{if(!arr)return;giro+=(e.clientX-arr[0])*.008;incl=Math.min(1.4,Math.max(.1,incl+(e.clientY-arr[1])*.006));arr=[e.clientX,e.clientY]};
+function proj(p){const L=atual.limites,a=p[0]-L[0]/2,b=p[1]-L[1]/2,c=Math.cos(giro),s=Math.sin(giro),u=a*c-b*s,v=a*s+b*c,
+ k=Math.min(cv.width/(L[0]*1.45),cv.height/(L[1]*1.1));
+ return [cv.width/2+u*k,cv.height*.58+(v*Math.sin(incl)-(p[2]-L[2]/3)*Math.cos(incl))*k,k,v]}
+function linha(a,b,cor,l=1){const p=proj(a),q=proj(b);x.strokeStyle=cor;x.lineWidth=l;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke()}
+function caixa(lo,hi){const P=[];for(let i=0;i<8;i++)P.push([i&1?hi[0]:lo[0],i&2?hi[1]:lo[1],i&4?hi[2]:lo[2]]);
+ const q=P.map(proj);x.fillStyle='rgba(120,140,170,.13)';
+ for(const f of[[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]]){x.beginPath();f.forEach((i,n)=>n?x.lineTo(q[i][0],q[i][1]):x.moveTo(q[i][0],q[i][1]));x.closePath();x.fill()}
+ for(let i=0;i<8;i++)for(const d of[1,2,4])if(!(i&d))linha(P[i],P[i|d],'#66758c')}
+function bola(p,r,cor){const q=proj(p);x.fillStyle=cor;x.beginPath();x.arc(q[0],q[1],Math.max(2,r*q[2]),0,7);x.fill()}
+function desenhar(ms){
+ requestAnimationFrame(desenhar);
+ const d=devicePixelRatio||1;if(cv.width!==Math.round(cv.clientWidth*d)){cv.width=Math.round(cv.clientWidth*d);cv.height=Math.round(cv.clientHeight*d)}
+ x.clearRect(0,0,cv.width,cv.height);
+ const acabou=atual&&(ms-ini)/1000*2>(atual.quadros.length-1)*.2+1.5;
+ if(novo&&(!atual||acabou)){atual=novo;novo=null;ini=ms;const R=atual;$('info').textContent=`Mapa na tela: ${R.tipo} nº ${R.seed} · ${R.n} drones · rádio ${R.radio} · ponto (${R.ponto.map(v=>v.toFixed(1)).join(', ')}) · chegaram ${R.chegou}/${R.n} · toques ${R.toques.length}`}else if(acabou)ini=ms;
+ if(!atual||!atual.quadros.length)return;
+ const R=atual,L=R.limites,Q=R.quadros,tempo=(ms-ini)/1000*2,f=Math.min(tempo/.2,Q.length-1),i=Math.floor(f),j=Math.min(i+1,Q.length-1),w=f-i;
+ for(let a=0;a<=L[0];a+=2)linha([a,0,0],[a,L[1],0],'#222b37');
+ for(let b=0;b<=L[1];b+=2)linha([0,b,0],[L[0],b,0],'#222b37');
+ for(const o of R.obstaculos)o[0]=='caixa'?caixa(o[1],o[2]):bola(o[1],o[2],'rgba(120,140,170,.45)');
+ const G=R.ponto;linha(G,[G[0],G[1],0],'#fff');bola([G[0],G[1],0],.15,'#fff');bola(G,.35+.08*Math.sin(ms/200),'rgba(255,255,255,.85)');
+ for(let n=0;n<Q[0].length;n++){
+  for(let k=1;k<=i;k++)linha(Q[k-1][n],Q[k][n],COR[n%6],2*d);
+  const p=Q[i][n].map((v,k)=>v+(Q[j][n][k]-v)*w);linha(p,[p[0],p[1],0],'rgba(255,255,255,.15)');bola(p,.35,COR[n%6]);
+  const q=proj(p);x.fillStyle='#fff';x.font=12*d+'px system-ui';x.fillText((n+1)+' · '+p[2].toFixed(1)+' m',q[0]+8*d,q[1]-8*d)}
+ x.fillStyle='#9aa4b2';x.font=12*d+'px system-ui';x.fillText('tempo simulado '+Math.min(tempo,(Q.length-1)*.2).toFixed(1)+' s (2x)',10*d,18*d)}
+let visto='';
+async function buscar(){
+ try{const e=await(await fetch('/dados')).json(),D=e.dados;
+  $('st').textContent='Última leitura: '+e.status+(D?' · dado gerado há '+Math.max(0,Math.round(Date.now()/1000-D.hora))+' s':'');
+  if(D){const R=D.replay;
+   if(R&&R.id!==visto){visto=R.id;novo=R}
+   $('g').innerHTML=D.geracoes.slice().reverse().map(g=>{const v=g.vencedor,G=g.genoma_vencedor;return '<tr>'+[g.gen,g.notas[v],g.chegaram[v]+'/24',g.toques[v],g.tempos?g.tempos[v]+' s':'-',G.max_speed.toFixed(2),G.max_accel.toFixed(1),G.kp.toFixed(2),G.tau.toFixed(3)].map(c=>'<td>'+c+'</td>').join('')+'</tr>'}).join('')||'<tr><td colspan="9">Primeira geração ainda rodando.</td></tr>';
+   const B=D.bateria;$('b').innerHTML=`${B.missoes} missões · chegaram ${B.chegaram}/${B.drones} · toques ${B.toques} · batidas ${B.bateu} · missões com falha ${B.falhas}`+B.ultimas.map(u=>`<div style="color:#9aa4b2">${u.tipo} nº ${u.seed}, ${u.n} drones, rádio ${u.radio}: chegaram ${u.chegou??'erro'}, toques ${u.toques}</div>`).join('')}
+ }catch(_){$('st').textContent='painel.py parou? Sem resposta.'}
+ setTimeout(buscar,3000)}
+buscar();requestAnimationFrame(desenhar);
+</script></html>
