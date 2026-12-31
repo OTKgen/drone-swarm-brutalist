@@ -9,14 +9,19 @@
 **enxame de drones** que planejam rotas próprias, desviam das bolas e uns dos outros.
 
 <p align="center">
-  <img src="assets/enxame_grade.gif" width="520" alt="4 drones em grade 2x2 cruzando o mapa brutalista">
+  <img src="assets/sensores_voo.gif" width="640" alt="4 drones voando até o ponto e mapeando o caminho com sensores">
 </p>
 <p align="center">
-  <img src="assets/mapa_brutalista.png" width="330" alt="Mapa brutalista em 3D">
-  <img src="assets/enxame_grade.png" width="330" alt="Trajetórias vistas de cima">
+  <img src="assets/sensores_mapa.png" width="330" alt="Mapa descoberto pelos sensores entre colunas">
+  <img src="assets/sensores_paredes.png" width="330" alt="Mapa descoberto pelos sensores entre paredes">
 </p>
+<p align="center"><em>Simulação em Python. Laranja: o que os sensores já descobriram. Os drones não recebem o mapa.</em></p>
 
-> Imagens geradas por `python3 tools/render_assets.py` (sem ROS e sem GPU).
+
+## Sensores e movimento
+
+Pasta [`sensores_movimento/`](sensores_movimento/): os drones recebem só o ponto de destino e mapeiam o caminho com sensores simulados. Em 105 missões
+com mapa e ponto sorteados, 420 de 420 drones chegaram, 0 bateram em obstáculo e 18 missões tiveram toque entre drones. Só simulação Python.
 
 ## Novidades da versão 2
 
@@ -30,11 +35,6 @@
 | Isaac Sim | 1 drone (`isaac_drone.py`) | **enxame**: `isaac_swarm.py` (N drones, bolas, grade, falha). Escrito e testado só com Isaac de mentira |
 | Animação | — | `export_anim.py` gera o voo em **USD/USDZ** sem GPU |
 | Reprodução ROS/Gazebo | — | `playback/`: publica TF/markers no RViz2 e gera mundo `.sdf` do Gazebo |
-
-## Sensores e movimento
-
-Pasta [`sensores_movimento/`](sensores_movimento/): os drones recebem só o ponto de destino e mapeiam o caminho com sensores simulados. Em 105 missões
-com mapa e ponto sorteados, 420 de 420 drones chegaram, 0 bateram em obstáculo e 18 missões tiveram toque entre drones. Só simulação Python.
 
 ## Roblox (repositório separado)
 
